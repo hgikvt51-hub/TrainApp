@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         locText=tv("📍 "+locationStatus,13,WHITE,true); locTexts.addView(locText);
         locTexts.addView(tv("Станция определится автоматически",11,FAINT,false));
         locCard.addView(locTexts);
-        Button geoBtn=tv("Обновить",12,TEAL,true); geoBtn.setPadding(dp(10),dp(8),dp(10),dp(8)); geoBtn.setBackground(fill(CARD2,12)); geoBtn.setClickable(true);
+        TextView geoBtn=tv("Обновить",12,TEAL,true); geoBtn.setPadding(dp(10),dp(8),dp(10),dp(8)); geoBtn.setBackground(fill(CARD2,12)); geoBtn.setClickable(true);
         geoBtn.setOnClickListener(v->{manual=false;requestLocation();});
         locCard.addView(geoBtn);
         root.addView(locCard); root.addView(sp(14));
