@@ -1,1 +1,39 @@
-bmFtZTogQW5kcm9pZCBBUEsKb246CiAgd29ya2Zsb3dfZGlzcGF0Y2g6CiAgcHVzaDoKICAgIGJyYW5jaGVzOgogICAgICAtIG1haW4KcGVybWlzc2lvbnM6CiAgY29udGVudHM6IHdyaXRlCmpvYnM6CiAgYnVpbGQ6CiAgICBydW5zLW9uOiB1YnVudHUtbGF0ZXN0CiAgICBzdGVwczoKICAgICAgLSB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CiAgICAgIC0gbmFtZTogU2V0IHVwIEpESyAxNwogICAgICAgIHVzZXM6IGFjdGlvbnMvc2V0dXAtamF2YUB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBkaXN0cmlidXRpb246IHRlbXVyaW4KICAgICAgICAgIGphdmEtdmVyc2lvbjogIjE3IgogICAgICAtIG5hbWU6IFNldCB1cCBBbmRyb2lkIFNESwogICAgICAgIHVzZXM6IGFuZHJvaWQtYWN0aW9ucy9zZXR1cC1hbmRyb2lkQHYzCiAgICAgICAgd2l0aDoKICAgICAgICAgIHBhY2thZ2VzOiAicGxhdGZvcm0tdG9vbHMgcGxhdGZvcm1zO2FuZHJvaWQtMzUgYnVpbGQtdG9vbHM7MzUuMC4wIgogICAgICAtIG5hbWU6IEJ1aWxkIGRlYnVnIEFQSwogICAgICAgIHJ1bjogfAogICAgICAgICAgY2htb2QgK3ggZ3JhZGxldwogICAgICAgICAgLi9ncmFkbGV3IGFzc2VtYmxlRGVidWcgLS1uby1kYWVtb24KICAgICAgICAgIGNwIGFwcC9idWlsZC9vdXRwdXRzL2Fway9kZWJ1Zy9hcHAtZGVidWcuYXBrIFRyYWluQXBwLWRlYnVnLmFwawogICAgICAgICAgbHMgLWxoIFRyYWluQXBwLWRlYnVnLmFwawogICAgICAtIHVzZXM6IGFjdGlvbnMvdXBsb2FkLWFydGlmYWN0QHY0CiAgICAgICAgd2l0aDoKICAgICAgICAgIG5hbWU6IFRyYWluQXBwLUFQSwogICAgICAgICAgcGF0aDogVHJhaW5BcHAtZGVidWcuYXBrCiAgICAgICAgICByZXRlbnRpb24tZGF5czogMzAKICAgICAgLSBuYW1lOiBQdWJsaXNoIFJlbGVhc2UKICAgICAgICB1c2VzOiBzb2Z0cHJvcHMvYWN0aW9uLWdoLXJlbGVhc2VAdjIKICAgICAgICB3aXRoOgogICAgICAgICAgdGFnX25hbWU6IHYxLjAKICAgICAgICAgIG5hbWU6IFRyYWlucyBLcnl1a292byB2MS4wCiAgICAgICAgICBmaWxlczogVHJhaW5BcHAtZGVidWcuYXBrCg==
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk TrainApp-debug.apk
+          ls -lh TrainApp-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrainApp-APK
+          path: TrainApp-debug.apk
+          retention-days: 30
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: Trains Kryukovo v1.0
+          files: TrainApp-debug.apk
